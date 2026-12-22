@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COPYIST · 가상 타자기 필사실</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Nanum+Gothic+Coding:wght@400;700&family=Big+Shoulders+Display:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<!-- 3D 타자기 (three.js) : 불러오는 동안·실패 시에는 기존 2D 화면 -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script>document.documentElement.classList.add('three-loading')</script>
+</head>
+<body class="mode-ko">
+<div id="viewport"><div id="stage">
+  <div class="machine">
+    <div class="m-shadow"></div>
+    <div class="m-base"></div>
+    <div class="m-body"></div>
+    <div class="m-panel"></div>
+    <div class="m-upper"></div>
+    <div class="housing-lip"></div>
+    <div class="housing"></div>
+    <div class="hole"></div>
+
+    <div class="paper-window"><div id="paper"><div class="sig" id="sig"></div><div class="lines" id="lines"></div></div></div>
+    <div class="paper-curl"></div>
+
+    <div class="bar"><div class="ruler-inner" id="rulerInner"></div><div class="seginfo" id="segInfo"></div></div>
+    <div class="cap-l1"></div><div class="cap-l2"></div><div class="cap-r1"></div><div class="cap-r2"></div>
+
+    <div class="rail" id="rail"><div id="hammer" class="hammer"><i class="pl"></i><i class="pr"></i><i class="hb"></i></div></div>
+    <div class="housing-strip"></div>
+
+    <!-- 가상 LCD: 하단 배기구멍(grille)과 같은 크기, 현재 필사 문구 정보 표시 -->
+    <div class="lcd" id="lcd"><div class="lcd-screen"><span class="lcd-main" id="lcdMain"></span><span class="lcd-side" id="lcdSide"></span></div></div>
+    <div class="grille" id="grille"></div>
+
+    <div class="ctl-left">
+      <div class="vol" id="vol" title="볼륨: 드래그·휠로 조절, 더블클릭으로 끄기/켜기">
+        <svg class="spk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/>
+          <path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5"/>
+          <path class="w2" d="M18.5 7a7 7 0 0 1 0 10"/>
+          <path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/>
+        </svg>
+        <div class="dial" id="dial"><div class="knob-base"><div class="knob-top" id="knobTop"><i></i></div></div><span class="lbl l">OFF</span><span class="lbl r">100</span></div>
+      </div>
+      <div class="sw down" id="swFree" title="자유 형식"><span class="t">FREE</span><div class="sw-body"><div class="sw-knob"></div></div><span class="b">OFF</span><span class="led"></span></div>
+    </div>
+    <div class="ctl-right">
+      <div class="sw lit" id="swAuto" title="서지 정보 자동 기록"><span class="t">AUTO</span><div class="sw-body"><div class="sw-knob"></div></div><span class="b">OFF</span><span class="led"></span></div>
+      <div class="sw" id="swLang" title="필사 문구 언어"><span class="t">KOR</span><div class="sw-body"><div class="sw-knob"></div></div><span class="b">ENG</span><span class="led" style="visibility:hidden"></span></div>
+      <!-- 전원 스위치 (빨간 로커, 왼쪽 위 LED) -->
+      <div class="power on" id="power" title="전원">
+        <span class="pled"></span>
+        <div class="pw-sw">
+          <!-- 참조 이미지(Group 41.svg) 왼쪽 = ON -->
+          <svg class="pw-img pw-img-on" viewBox="0 0 68 120" aria-hidden="true">
+            <rect width="68" height="120" rx="10" fill="#797165"/>
+            <rect x="3" y="3" width="62" height="112" rx="8" fill="#881212"/>
+            <rect x="3" y="3" width="62" height="102" rx="8" fill="#D20000"/>
+            <path d="M65 61L3 61L3 11C3 6.58172 6.58172 3 11 3L57 3C61.4183 3 65 6.58172 65 11L65 61Z" fill="#F76D6D"/>
+            <path d="M65 61L3 61L3 13C3 8.58172 6.58172 5 11 5L57 5C61.4183 5 65 8.58172 65 13L65 61Z" fill="#FA1818"/>
+          </svg>
+          <!-- 참조 이미지 오른쪽 = OFF -->
+          <svg class="pw-img pw-img-off" viewBox="87 0 68 120" aria-hidden="true">
+            <rect x="87" width="68" height="120" rx="10" fill="#797165"/>
+            <rect x="90" y="3" width="62" height="112" rx="8" fill="#CF2727"/>
+            <rect x="90" y="33" width="62" height="82" rx="8" fill="#FD5151"/>
+            <rect x="90" y="13" width="62" height="102" rx="8" fill="#6A0C0C"/>
+            <path d="M90 65H152V107C152 111.418 148.418 115 144 115H98C93.5817 115 90 111.418 90 107V65Z" fill="#A20B0B"/>
+          </svg>
+          <span class="pw-on">ON</span><span class="pw-off">OFF</span>
+        </div>      </div>
+    </div>
+
+    <div class="kb" id="kb"></div>
+  </div>
+  <!-- 3D 모델 불러오는 동안 타자기 아래 진행률 -->
+  <div id="load3d"><div class="l3-bar"><i id="load3dBar"></i></div><span id="load3dPct">LOADING 3D · 0%</span></div>
+</div></div>
+
+<!-- 배경 하단 RECORD 봉투 (클릭 → 저장된 필사 기록) -->
+<div id="envelope" title="저장된 필사 기록 (최근 10개)">
+  <svg viewBox="0 0 220 170" aria-hidden="true">
+    <polygon class="env-flap" points="4,58 216,58 110,6"/>
+    <g class="env-sheets">
+      <rect x="34" y="22" width="150" height="90" rx="2" fill="#FFFAF7"/>
+      <rect x="44" y="12" width="150" height="90" rx="2" fill="#F5EBDC" transform="rotate(4 119 57)"/>
+      <path d="M52 36h70M52 46h96M52 56h84M52 66h60" stroke="#b9ad9e" stroke-width="2"/>
+    </g>
+    <rect class="env-body" x="4" y="58" width="212" height="112" rx="4"/>
+    <path class="env-fold" d="M4 166 L110 104 L216 166 M4 60 L80 118 M216 60 L140 118"/>
+    <rect class="env-tag" x="48" y="112" width="124" height="48" rx="3"/>
+    <text x="110" y="134" text-anchor="middle" class="env-label">RECORD</text>
+    <text x="110" y="152" text-anchor="middle" class="env-count" id="envCount">00 / 10</text>
+  </svg>
+</div><div class="overlay" id="recOverlay"><div class="card">
+  <div class="card-h"><span>SAVED RECORDS · 저장된 필사 기록</span><button id="recClose">CLOSE</button></div>
+  <div id="recList"></div>
+</div></div>
+<div class="overlay" id="resultModal"><div class="rm"><iframe id="rmFrame" title="필사 결과"></iframe></div></div>
+
+<script src="../js/main.js"></script>
+<script type="module" src="../js/view3d.js"></script>
+</body>
+</html>
